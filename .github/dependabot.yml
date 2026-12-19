@@ -4,6 +4,10 @@ updates:
     directory: /backend
     schedule:
       interval: weekly
+    # Wait a week before suggesting a newly published version: hijacked packages
+    # are usually caught and pulled within days. Security fixes are not delayed.
+    cooldown:
+      default-days: 7
     groups:
       gradle-minor-and-patch:
         update-types: [minor, patch]
@@ -12,6 +16,8 @@ updates:
     directory: /client
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     # Expo's packages must be upgraded together with `npx expo install --fix`,
     # so Dependabot only raises security fixes for them, never routine bumps.
     ignore:
@@ -30,3 +36,5 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
