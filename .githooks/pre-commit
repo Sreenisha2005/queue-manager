@@ -1,0 +1,17 @@
+#!/bin/sh
+# Refuses a commit whose staged changes contain something that looks like a secret.
+# Found secrets are never sent anywhere (--validate=false --analyze=false).
+BL=$(command -v betterleaks 2>/dev/null)
+[ -z "$BL" ] && [ -x "$HOME/tools/betterleaks/betterleaks.exe" ] && BL="$HOME/tools/betterleaks/betterleaks.exe"
+[ -z "$BL" ] && [ -x "$HOME/tools/betterleaks/betterleaks" ] && BL="$HOME/tools/betterleaks/betterleaks"
+if [ -z "$BL" ]; then
+  echo "pre-commit: Betterleaks is not installed. See README (Safety net) to install it." >&2
+  exit 1
+fi
+git diff --cached --no-color | "$BL" stdin --git-diff --config .betterleaks.toml \
+  --validate=false --analyze=false --redact --no-banner 2>&1
+status=$?
+if [ $status -ne 0 ]; then
+  echo "pre-commit: commit refused. Remove the secret, or move it to .env (never committed)." >&2
+fi
+exit $status
