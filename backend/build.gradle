@@ -1,0 +1,68 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.2.0'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'app'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+ext {
+	set('springModulithVersion', '2.2.0')
+	// Same major version as the Supabase project, so tests run on the PostgreSQL we deploy to.
+	set('postgresBinariesVersion', '17.12.0')
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-session-jdbc'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.flywaydb:flyway-database-postgresql'
+	implementation 'org.springframework.modulith:spring-modulith-starter-core'
+	runtimeOnly 'org.postgresql:postgresql'
+	testImplementation 'org.springframework.boot:spring-boot-starter-actuator-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-data-jdbc-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-flyway-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-session-jdbc-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.modulith:spring-modulith-starter-test'
+	testImplementation 'io.zonky.test:embedded-postgres:2.2.3'
+	testImplementation platform("io.zonky.test.postgres:embedded-postgres-binaries-bom:${postgresBinariesVersion}")
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.modulith:spring-modulith-bom:${springModulithVersion}"
+	}
+}
+
+// -PincludeTags=access runs only the access-control tests; -PexcludeTags=access runs the rest.
+tasks.named('test') {
+	useJUnitPlatform {
+		if (project.hasProperty('includeTags')) {
+			includeTags(*project.property('includeTags').toString().split(','))
+		}
+		if (project.hasProperty('excludeTags')) {
+			excludeTags(*project.property('excludeTags').toString().split(','))
+		}
+	}
+	// Until Task 4 adds access tests, -PincludeTags=access selects nothing, and that is fine.
+	failOnNoDiscoveredTests = !project.hasProperty('includeTags')
+}
