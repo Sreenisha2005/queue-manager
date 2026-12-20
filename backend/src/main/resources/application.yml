@@ -20,9 +20,23 @@ spring:
     locations: classpath:db/migration
   session:
     jdbc:
-      # Task 4 adds Spring Session's table as a Flyway migration and turns cleanup back on.
+      # Flyway creates Spring Session's tables (V3__sessions.sql); Spring Boot must not.
+      # Expired sign-ins are deleted by Spring Session's default cleanup, once a minute.
       initialize-schema: never
-      cleanup-cron: "-"
+
+server:
+  # The session cookie (HttpOnly, SameSite=Lax) is set up in ClientAwareSessionIdResolver.
+  error:
+    # Error responses come from ApiErrorHandler; never let the fallback reveal internals.
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+
+queue:
+  web:
+    # Websites allowed to call the API from a browser, with cookies. Set per environment;
+    # empty means none. Phone apps are not affected by CORS.
+    origins: ${QUEUE_WEB_ORIGINS:}
 
 management:
   endpoints:
