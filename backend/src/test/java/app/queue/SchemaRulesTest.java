@@ -30,8 +30,12 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @Tag("access")
 class SchemaRulesTest {
 
-	/** Tables that are not owned by one salon. */
-	private static final Set<String> NOT_SALON_OWNED = Set.of("organization", "app_user", "flyway_schema_history");
+	/**
+	 * Tables that are not owned by one salon. A login may belong to several salons, and its
+	 * sign-ins (Spring Session's tables) belong to the login, not to a salon.
+	 */
+	private static final Set<String> NOT_SALON_OWNED = Set.of("organization", "app_user", "flyway_schema_history",
+			"spring_session", "spring_session_attributes");
 
 	private static final String LOCK_SCRIPT = "db/migration/V2_1__lock_supabase_roles.sql";
 
@@ -46,7 +50,8 @@ class SchemaRulesTest {
 
 	@Test
 	void everyTableHasRowLevelSecurityOn() {
-		assertThat(tables()).contains("organization", "app_user", "time_block", "appointment");
+		assertThat(tables()).contains("organization", "app_user", "time_block", "appointment", "spring_session",
+				"spring_session_attributes");
 
 		assertThat(jdbc.sql("""
 				SELECT c.relname FROM pg_class c
@@ -75,7 +80,7 @@ class SchemaRulesTest {
 				SELECT con.conname FROM pg_constraint con
 				JOIN pg_class target ON target.oid = con.confrelid
 				WHERE con.contype = 'f' AND con.connamespace = 'queue'::regnamespace
-				  AND target.relname NOT IN ('organization', 'app_user')
+				  AND target.relname NOT IN ('organization', 'app_user', 'spring_session')
 				  AND NOT EXISTS (
 				    SELECT 1 FROM unnest(con.conkey, con.confkey) AS k(own, other)
 				    JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = k.own

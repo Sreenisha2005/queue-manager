@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 @IntegrationTest
 class SampleSalonTest {
@@ -32,6 +33,9 @@ class SampleSalonTest {
 
 	@Autowired
 	SalonDirectory directory;
+
+	@Autowired
+	JdbcClient jdbc;
 
 	@Test
 	void isGlowSalonInKolkataPayingInRupees() {
@@ -102,6 +106,18 @@ class SampleSalonTest {
 			.doesNotContainAnyElementsOf(directory.qualifiedStaff(a, haircutA.id()).stream().map(StaffMember::id).toList());
 		assertThatThrownBy(() -> directory.service(b, haircutA.id())).isInstanceOfSatisfying(BusinessException.class,
 				e -> assertThat(e.code()).isEqualTo(ErrorCode.NOT_FOUND));
+	}
+
+	@Test
+	void withoutASamplePasswordNobodyCanSignIn() {
+		UUID orgId = sampleSalon.create("glow-no-logins");
+
+		assertThat(jdbc.sql("SELECT count(*) FROM membership WHERE org_id = ?").param(orgId).query(Long.class).single())
+			.isZero();
+		assertThat(jdbc.sql("SELECT count(*) FROM staff_member WHERE org_id = ? AND user_id IS NOT NULL")
+			.param(orgId).query(Long.class).single()).isZero();
+		assertThat(jdbc.sql("SELECT count(*) FROM app_user WHERE email LIKE '%@glow-no-logins.example'")
+			.query(Long.class).single()).isZero();
 	}
 
 	@Test

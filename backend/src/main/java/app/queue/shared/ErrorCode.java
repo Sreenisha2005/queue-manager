@@ -12,8 +12,12 @@ public enum ErrorCode {
 	KEY_REUSED(422),
 	INVALID_INPUT(400),
 	NOT_FOUND(404),
+	SIGN_IN_FAILED(401),
+	NOT_SIGNED_IN(401),
+	FORBIDDEN(403),
 	RATE_LIMITED(429),
-	TRY_AGAIN(503);
+	TRY_AGAIN(503),
+	INTERNAL(500);
 
 	private final int httpStatus;
 

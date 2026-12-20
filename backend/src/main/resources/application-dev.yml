@@ -4,3 +4,9 @@ queue:
   sample-salon:
     # Created at startup if missing, so there is always a salon to book against.
     slug: glow
+    # The owner and the three stylists sign in with this password, which lives only in .env.
+    # Left empty, the sample salon gets no logins.
+    password: ${QUEUE_SAMPLE_PASSWORD:}
+  web:
+    # The Expo web server.
+    origins: ${QUEUE_WEB_ORIGINS:http://localhost:8081}
