@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: queue
+  config:
+    # Local runs read the connection details from .env (never committed; see .env.example).
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
+  datasource:
+    url: ${QUEUE_DB_URL}
+    username: ${QUEUE_DB_USER}
+    password: ${QUEUE_DB_PASSWORD}
+    hikari:
+      # Supabase's free plan allows a few dozen pooler connections; stay well under.
+      maximum-pool-size: 10
+  flyway:
+    # The app's tables live in the queue schema, out of reach of Supabase's Data API.
+    schemas: queue
+    locations: classpath:db/migration
+  session:
+    jdbc:
+      # Task 4 adds Spring Session's table as a Flyway migration and turns cleanup back on.
+      initialize-schema: never
+      cleanup-cron: "-"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

@@ -1,0 +1,6 @@
+plugins {
+	// Downloads Java 25 for the toolchain when this machine doesn't have it.
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'queue'
