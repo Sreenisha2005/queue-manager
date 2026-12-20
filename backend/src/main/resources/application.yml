@@ -11,6 +11,9 @@ spring:
     hikari:
       # Supabase's free plan allows a few dozen pooler connections; stay well under.
       maximum-pool-size: 10
+      # Our tables first, then Supabase's extensions schema, where btree_gist lives.
+      # Set per connection, so it holds through the session pooler and in tests alike.
+      connection-init-sql: SET search_path TO queue, extensions
   flyway:
     # The app's tables live in the queue schema, out of reach of Supabase's Data API.
     schemas: queue

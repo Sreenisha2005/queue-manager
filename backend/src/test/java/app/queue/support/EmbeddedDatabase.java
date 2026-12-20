@@ -45,6 +45,8 @@ class EmbeddedDatabase implements ApplicationContextInitializer<ConfigurableAppl
 				EmbeddedPostgres started = EmbeddedPostgres.builder().start();
 				Runtime.getRuntime().addShutdownHook(new Thread(() -> close(started)));
 				execute(started.getPostgresDatabase(), "CREATE DATABASE " + TEMPLATE);
+				// Supabase keeps extensions in their own schema; the migrations install btree_gist there.
+				execute(started.getDatabase("postgres", TEMPLATE), "CREATE SCHEMA extensions");
 				migrate(started.getDatabase("postgres", TEMPLATE));
 				server = started;
 			}
@@ -60,6 +62,7 @@ class EmbeddedDatabase implements ApplicationContextInitializer<ConfigurableAppl
 		Flyway.configure()
 			.dataSource(template)
 			.schemas("queue")
+			.initSql("SET search_path TO queue, extensions")
 			.locations("classpath:db/migration")
 			.load()
 			.migrate();
