@@ -1,6 +1,9 @@
 # Local development: run with SPRING_PROFILES_ACTIVE=dev (or --spring.profiles.active=dev).
 # Connection details still come from .env, as in application.yml.
 queue:
+  limits:
+    # Room for repeated browser tests from one machine.
+    bookings-per-hour: 1000
   sample-salon:
     # Created at startup if missing, so there is always a salon to book against.
     slug: glow
