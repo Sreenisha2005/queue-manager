@@ -67,3 +67,8 @@ tasks.named('test') {
 	// Until Task 4 adds access tests, -PincludeTags=access selects nothing, and that is fine.
 	failOnNoDiscoveredTests = !project.hasProperty('includeTags')
 }
+
+// The app with embedded PostgreSQL and the sample salon, for the browser tests in client/e2e.
+tasks.named('bootTestRun') {
+	mainClass = 'app.queue.support.E2eServer'
+}

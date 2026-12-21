@@ -1,0 +1,12 @@
+# The server for the browser tests (E2eServer). In the test sources on purpose: never deployed.
+# The database is always the embedded one, set in code above any other source.
+queue:
+  limits:
+    # Room for repeated browser tests from one machine.
+    bookings-per-hour: 1000
+  sample-salon:
+    # No logins: nothing here signs in, and no password is written down.
+    password: ""
+  web:
+    # Where Playwright and the Expo web server serve the booking page.
+    origins: http://localhost:8081
