@@ -104,7 +104,7 @@ class SecurityConfig {
 		CorsConfiguration web = new CorsConfiguration();
 		web.setAllowedOrigins(Arrays.stream(origins).map(String::strip).filter(o -> !o.isEmpty()).toList());
 		web.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
-		web.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN"));
+		web.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN", "Idempotency-Key"));
 		web.setAllowCredentials(true);
 		web.setMaxAge(Duration.ofHours(1));
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

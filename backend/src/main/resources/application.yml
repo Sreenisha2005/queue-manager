@@ -25,6 +25,10 @@ spring:
       initialize-schema: never
 
 server:
+  # Behind the web server's proxy, take the visitor's address from X-Forwarded-For. Tomcat trusts
+  # it only from a proxy on a private address, and reads it from the right, where the proxy adds
+  # the address it saw. A caller inside the private network could still pretend, so keep it private.
+  forward-headers-strategy: native
   # The session cookie (HttpOnly, SameSite=Lax) is set up in ClientAwareSessionIdResolver.
   error:
     # Error responses come from ApiErrorHandler; never let the fallback reveal internals.
@@ -33,6 +37,9 @@ server:
     include-exception: false
 
 queue:
+  limits:
+    # Public booking attempts per visitor address and hour.
+    bookings-per-hour: 20
   web:
     # Websites allowed to call the API from a browser, with cookies. Set per environment;
     # empty means none. Phone apps are not affected by CORS.
