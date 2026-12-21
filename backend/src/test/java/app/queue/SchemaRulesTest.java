@@ -51,7 +51,7 @@ class SchemaRulesTest {
 	@Test
 	void everyTableHasRowLevelSecurityOn() {
 		assertThat(tables()).contains("organization", "app_user", "time_block", "appointment", "spring_session",
-				"spring_session_attributes");
+				"spring_session_attributes", "history_entry", "idempotency_key");
 
 		assertThat(jdbc.sql("""
 				SELECT c.relname FROM pg_class c
