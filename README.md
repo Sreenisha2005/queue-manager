@@ -22,6 +22,7 @@ scan (Semgrep), and Dependabot watches the libraries.
 
 - **Java**: any recent JDK to start Gradle. The build downloads Java 25 by itself if it is
   missing (the Gradle toolchain resolver), so a machine with only Java 27 is fine.
+- **Node.js 24** for the booking page and the apps.
 - **No Docker.** Tests run their own PostgreSQL 17 (embedded, downloaded once by the build).
 - **Git hooks** from the Safety net section above.
 
@@ -42,15 +43,41 @@ not Supabase Auth, its Data API or Realtime.
    **Connect > Session pooler** (port 5432, not the transaction pooler on 6543).
    `.env` is git-ignored and must never be committed.
 
-## Run the backend
+## Run it locally
+
+Two terminals: the backend on port 8080 and the booking page on port 8081.
+
+**With a throwaway database (nothing to set up).** The backend starts on its own embedded
+PostgreSQL with a fresh sample salon. Everything is gone when it stops.
 
 ```sh
 cd backend
-./gradlew bootRun
+./gradlew bootTestRun
 ```
 
-Then open <http://localhost:8080/actuator/health>; it should say `{"status":"UP"}`. That is the
-only open address until staff sign-in arrives; everything else is refused.
+**Or with your Supabase database,** once `.env` is filled in. The `dev` profile creates the sample
+salon if it is missing. In PowerShell, set the profile with `$env:SPRING_PROFILES_ACTIVE = 'dev'`
+first.
+
+```sh
+cd backend
+SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun
+```
+
+**Then the booking page:**
+
+```sh
+cd client
+npm install
+npx expo start --web
+```
+
+Open <http://localhost:8081/s/glow> and book a haircut. The time you took is gone when you look
+again. <http://localhost:8080/actuator/health> says `{"status":"UP"}` while the backend is healthy.
+
+The page calls `http://localhost:8080` in development. A built page calls the site it is served
+from, unless `EXPO_PUBLIC_API_URL` names another address at build time. That value ends up in the
+page, so it must never hold a secret.
 
 ## Run the tests
 
@@ -58,8 +85,18 @@ only open address until staff sign-in arrives; everything else is refused.
 cd backend
 ./gradlew build                      # everything
 ./gradlew test -PincludeTags=access  # only the access-control tests
+
+cd client
+npm run typecheck
+npx jest                             # units and components
+npx playwright install chromium      # once
+npx playwright test                  # a real browser against the real backend
 ```
 
-Tests never touch Supabase. Each test class gets its own fresh database on an embedded
-PostgreSQL of the same major version. On GitHub, every pull request runs two required checks:
-`build` (all tests except access tests) and `access` (the access tests on their own).
+Tests never touch Supabase. Each backend test class gets its own fresh database on an embedded
+PostgreSQL of the same major version. The browser tests build the page and start both servers
+themselves, the backend with its test-only `e2e` profile on embedded PostgreSQL. They need ports
+8080 and 8081 free, and refuse to run against a backend that is already there.
+
+On GitHub, every pull request runs `build` (all backend tests except access tests), `access` (the
+access tests on their own) and `client` (type check, lint, Jest, web export and browser tests).
