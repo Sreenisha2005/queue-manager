@@ -9,10 +9,13 @@ const TAKEN = "That time was just taken. Here's what's still free.";
 const freeTimes = (page: Page) => page.getByRole("button", { name: /^\d+:\d\d [AP]M$/ });
 const bookButton = (page: Page) => page.getByRole("button", { name: /^Book \d/ });
 
-async function openTimes(page: Page, stylist: "Priya" | "Ravi" | "Anyone") {
+/** Option rows are named by their whole text ("Anyone, Whoever is free…"), so match the start. */
+const STYLIST = { Priya: /^Priya/, Ravi: /^Ravi/, Anyone: /^Anyone/ } as const;
+
+async function openTimes(page: Page, stylist: keyof typeof STYLIST) {
   await page.goto("/s/glow");
   await page.getByRole("button", { name: /^Haircut/ }).click();
-  await page.getByRole("button", { name: new RegExp(`^${stylist}`) }).click();
+  await page.getByRole("button", { name: STYLIST[stylist] }).click();
   await firstDayWithTimes(page);
 }
 
